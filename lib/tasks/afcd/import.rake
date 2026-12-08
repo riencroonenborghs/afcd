@@ -284,7 +284,7 @@ namespace :afcd do
       "Threonine (mg)" => :threonine_mg,
       "Tyrosine (mg)" => :tyrosine_mg,
       "Tryptophan (mg)" => :tryptophan_mg,
-      "Valine (mg)" => :valine_mg,
+      "Valine (mg)" => :valine_mg
   }.freeze
 
   STRING_COLUMNS = %w[public_food_key classification derivation food_name].to_set.freeze
@@ -316,7 +316,7 @@ namespace :afcd do
         Food.upsert_all(
           batch,
           unique_by:        :public_food_key,
-          update_only:      mode == "upsert" ? batch.first.keys - ["public_food_key"] : nil,
+          update_only:      mode == "upsert" ? batch.first.keys - [ "public_food_key" ] : nil,
           record_timestamps: true
         )
         # upsert_all doesn't easily tell us insert vs update count; approximate:
