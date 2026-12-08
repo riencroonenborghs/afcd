@@ -93,6 +93,42 @@ RSpec.describe FoodTool do
     end
   end
 
+  describe "punctuation and FTS5 syntax in the query" do
+    it "matches AFCD-style names with commas" do
+      expect(keys_of(search(query: "Apple, fuji"))).to eq([ "F000091" ])
+    end
+
+    it "matches a full food name copied from a previous result" do
+      expect(keys_of(search(query: "Cider, apple (alcohol ~4-5% v/v)"))).to eq([ "F002955" ])
+    end
+
+    it "splits hyphenated words like the index does" do
+      expect(keys_of(search(query: "lower-fat beef"))).to eq([ "F000666" ])
+    end
+
+    it "folds diacritics like the index does" do
+      expect(keys_of(search(query: "cidér"))).to eq([ "F002955" ])
+    end
+
+    [
+      "low-fat milk", "bread -white", "100% juice", 'milk "full', "banana:",
+      "chicken OR", "NEAR", "apple AND NOT", "(apple)", "apple*", "^apple", "{food_name}: apple"
+    ].each do |query|
+      it "does not raise for #{query.inspect}" do
+        expect { search(query: query) }.not_to raise_error
+      end
+    end
+
+    it "treats FTS5 keywords as ordinary words" do
+      # As an FTS5 operator, OR would return the apples and the beef.
+      expect(search(query: "apple OR beef")[:count]).to eq(0)
+    end
+
+    it "returns an empty result when the query has no words" do
+      expect(search(query: "!!! %%")).to eq(count: 0, results: [])
+    end
+  end
+
   describe "limit" do
     it "limits the number of rows returned" do
       expect(search(query: "apple", limit: 2)[:count]).to eq(2)
@@ -161,14 +197,6 @@ RSpec.describe FoodTool do
   # and expects it to fail; once the bug is fixed the example passes, RSpec
   # reports it as a failure, and the `pending` line should be removed.
   describe "known bugs" do
-    it "accepts AFCD-style names with punctuation" do
-      pending "audit 1.2: punctuation is passed to FTS5 as query syntax"
-
-      expect(keys_of(search(query: "Apple, fuji"))).to eq([ "F000091" ])
-      expect { search(query: "low-fat milk") }.not_to raise_error
-      expect { search(query: "100% juice") }.not_to raise_error
-    end
-
     it "uses the default limit when limit is null" do
       pending "audit 1.4: limit: nil becomes 0 and is clamped to 1"
 
