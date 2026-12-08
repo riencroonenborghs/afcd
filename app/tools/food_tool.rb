@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class FoodTool < ApplicationTool
+  tool_name "query_afcd_food_database"
   description "Query the AFCD Food Database"
 
   # Optional: Add annotations to provide hints about the tool's behavior
