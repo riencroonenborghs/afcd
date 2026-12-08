@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require_relative "boot"
 
 require "rails/all"
@@ -15,6 +17,10 @@ module Afcd
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
+
+    # schema.rb cannot represent the FTS5 virtual table or its sync triggers,
+    # so dump the schema as SQL to keep foods_fts in every rebuilt database.
+    config.active_record.schema_format = :sql
 
     # Configuration for the application, engines, and railties goes here.
     #
