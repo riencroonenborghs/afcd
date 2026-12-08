@@ -26,15 +26,21 @@ class FoodTool < ApplicationTool
     limit = limit.to_i.clamp(1, 50)
 
     fts_query = fts_query_for(query)
-    return { count: 0, results: [] } if fts_query.nil?
+    return { total_matches: 0, returned: 0, results: [] } if fts_query.nil?
 
-    foods = full_text_search(fts_query, limit).presence || substring_search(query, limit)
+    foods, total = full_text_search(fts_query, limit)
+    foods, total = substring_search(query, limit) if total.zero?
 
-    Rails.logger.info("[FoodTool] query: #{query} - found #{foods.size}")
+    Rails.logger.info("[FoodTool] query: #{query} - #{total} matches, returned #{foods.size}")
 
-    results = foods.map { |food| food.as_json(verbose: verbose) }
-
-    { count: results.size, results: results }
+    # total_matches lets the caller see that results were cut off by limit
+    # (total_matches > returned) and search again with a higher limit or a
+    # more specific query.
+    {
+      total_matches: total,
+      returned: foods.size,
+      results: foods.map { |food| food.as_json(verbose: verbose) }
+    }
   end
 
   private
@@ -46,8 +52,14 @@ class FoodTool < ApplicationTool
   HEAD_NOUN_WEIGHT = 5.0
   FOOD_NAME_WEIGHT = 1.0
 
-  # Returns the best matches first. bm25 scores are negative, lower is better.
+  # Returns [foods, total_matches], the best matches first. bm25 scores are
+  # negative, lower is better.
   def full_text_search(fts_query, limit)
+    total = Food.connection.select_value(
+      Food.sanitize_sql_array([ "SELECT COUNT(*) FROM foods_fts WHERE foods_fts MATCH ?", fts_query ])
+    )
+    return [ [], 0 ] if total.zero?
+
     ids = Food.connection.select_values(Food.sanitize_sql_array([ <<~SQL, fts_query, limit ]))
       SELECT rowid FROM foods_fts
       WHERE foods_fts MATCH ?
@@ -55,16 +67,17 @@ class FoodTool < ApplicationTool
       LIMIT ?
     SQL
 
-    Food.where(id: ids).index_by(&:id).values_at(*ids)
+    [ Food.where(id: ids).index_by(&:id).values_at(*ids), total ]
   end
 
   # Fallback for input full-text search can't match, such as part of a word.
-  # Shorter names first: with fewer qualifiers they are the more general food.
+  # Returns [foods, total_matches]. Shorter names first: with fewer qualifiers
+  # they are the more general food.
   def substring_search(query, limit)
-    Food.where("LOWER(food_name) LIKE LOWER(?)", "%#{query}%")
-        .order(Arel.sql("LENGTH(food_name), food_name"))
-        .limit(limit)
-        .to_a
+    matches = Food.where("LOWER(food_name) LIKE LOWER(?)", "%#{query}%")
+    foods = matches.order(Arel.sql("LENGTH(food_name), food_name")).limit(limit).to_a
+
+    [ foods, matches.count ]
   end
 
   # Builds an FTS5 query that treats the user's input as plain words.

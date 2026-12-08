@@ -23,7 +23,7 @@ RSpec.describe FoodTool do
   # Goes through call_with_schema_validation!, the entry point fast-mcp uses,
   # so argument normalisation and error handling in ApplicationTool apply.
   # Successful results arrive as JSON text, as the client sees them; the
-  # payload is parsed with symbol keys at the top level (:count, :results)
+  # payload is parsed with symbol keys at the top level (:total_matches, :returned, :results)
   # and string keys in each row. Error results are returned as they are.
   def search(**args)
     result, _meta = tool.call_with_schema_validation!(**args)
@@ -62,7 +62,7 @@ RSpec.describe FoodTool do
     it "finds every food whose name contains the word" do
       response = search(query: "apple")
 
-      expect(response[:count]).to eq(4)
+      expect(response[:returned]).to eq(4)
       expect(keys_of(response)).to match_array(apple_keys)
     end
 
@@ -84,7 +84,7 @@ RSpec.describe FoodTool do
     end
 
     it "returns an empty result when nothing matches" do
-      expect(search(query: "zzzz")).to eq(count: 0, results: [])
+      expect(search(query: "zzzz")).to eq(total_matches: 0, returned: 0, results: [])
     end
 
     it "finds foods added after the index was built" do
@@ -164,17 +164,17 @@ RSpec.describe FoodTool do
         result = search(query: query)
 
         expect(result).not_to have_key(:isError)
-        expect(result).to include(:count, :results)
+        expect(result).to include(:total_matches, :returned, :results)
       end
     end
 
     it "treats FTS5 keywords as ordinary words" do
       # As an FTS5 operator, OR would return the apples and the beef.
-      expect(search(query: "apple OR beef")[:count]).to eq(0)
+      expect(search(query: "apple OR beef")[:returned]).to eq(0)
     end
 
     it "returns an empty result when the query has no words" do
-      expect(search(query: "!!! %%")).to eq(count: 0, results: [])
+      expect(search(query: "!!! %%")).to eq(total_matches: 0, returned: 0, results: [])
     end
   end
 
@@ -182,7 +182,7 @@ RSpec.describe FoodTool do
     it "uses the default limit when limit is null" do
       create_list(:food, 11, food_name: "Bulk food")
 
-      expect(search(query: "bulk", limit: nil)[:count]).to eq(10)
+      expect(search(query: "bulk", limit: nil)[:returned]).to eq(10)
     end
 
     it "returns the summary fields when verbose is null" do
@@ -205,28 +205,52 @@ RSpec.describe FoodTool do
 
   describe "limit" do
     it "limits the number of rows returned" do
-      expect(search(query: "apple", limit: 2)[:count]).to eq(2)
+      expect(search(query: "apple", limit: 2)[:returned]).to eq(2)
     end
 
     it "limits the substring fallback too" do
-      expect(search(query: "ppl", limit: 2)[:count]).to eq(2)
+      expect(search(query: "ppl", limit: 2)[:returned]).to eq(2)
     end
 
     it "raises a limit below 1 to 1" do
-      expect(search(query: "apple", limit: 0)[:count]).to eq(1)
-      expect(search(query: "apple", limit: -5)[:count]).to eq(1)
+      expect(search(query: "apple", limit: 0)[:returned]).to eq(1)
+      expect(search(query: "apple", limit: -5)[:returned]).to eq(1)
     end
 
     it "caps the limit at 50" do
       create_list(:food, 51, food_name: "Bulk food")
 
-      expect(search(query: "bulk", limit: 500)[:count]).to eq(50)
+      expect(search(query: "bulk", limit: 500)[:returned]).to eq(50)
     end
 
     it "defaults to 10 rows" do
       create_list(:food, 11, food_name: "Bulk food")
 
-      expect(search(query: "bulk")[:count]).to eq(10)
+      expect(search(query: "bulk")[:returned]).to eq(10)
+    end
+  end
+
+  describe "total_matches" do
+    it "equals returned when every match fits within the limit" do
+      expect(search(query: "apple")).to include(total_matches: 4, returned: 4)
+    end
+
+    it "counts every match when the limit cuts the results" do
+      expect(search(query: "apple", limit: 2)).to include(total_matches: 4, returned: 2)
+    end
+
+    it "counts every substring fallback match when the limit cuts the results" do
+      expect(search(query: "ppl", limit: 1)).to include(total_matches: 4, returned: 1)
+    end
+
+    it "is zero when nothing matches" do
+      expect(search(query: "zzzz")).to include(total_matches: 0, returned: 0)
+    end
+
+    it "counts beyond the maximum limit" do
+      create_list(:food, 60, food_name: "Bulk food")
+
+      expect(search(query: "bulk", limit: 50)).to include(total_matches: 60, returned: 50)
     end
   end
 

@@ -193,7 +193,7 @@ RSpec.describe ApplicationTool do
 
   describe "FoodTool" do
     it "returns a clean error when the database fails" do
-      allow(ActiveRecord::Base.connection).to receive(:select_values)
+      allow(ActiveRecord::Base.connection).to receive(:select_value)
         .and_raise(ActiveRecord::StatementInvalid, "SQLite3::SQLException: no such table: foods_fts")
 
       result, _meta = FoodTool.new.call_with_schema_validation!(query: "apple")
