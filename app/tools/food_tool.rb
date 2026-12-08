@@ -28,24 +28,44 @@ class FoodTool < ApplicationTool
     fts_query = fts_query_for(query)
     return { count: 0, results: [] } if fts_query.nil?
 
-    matched_ids = ActiveRecord::Base.connection.select_values(
-      "SELECT rowid FROM foods_fts WHERE foods_fts MATCH #{ActiveRecord::Base.connection.quote(fts_query)} LIMIT #{limit}"
-    )
+    foods = full_text_search(fts_query, limit).presence || substring_search(query, limit)
 
-    scope = if matched_ids.any?
-      Food.where(id: matched_ids)
-    else
-      Food.where("LOWER(food_name) LIKE LOWER(?)", "%#{query}%").limit(limit)
-    end
+    Rails.logger.info("[FoodTool] query: #{query} - found #{foods.size}")
 
-    Rails.logger.info("[FoodTool] query: #{query} - found #{scope.count}")
-
-    results = scope.map { |food| food.as_json(verbose: verbose) }
+    results = foods.map { |food| food.as_json(verbose: verbose) }
 
     { count: results.size, results: results }
   end
 
   private
+
+  # bm25 column weights for foods_fts(head_noun, food_name). The head noun is
+  # the part of the name before the first comma ("Apple" in "Apple, fuji,
+  # unpeeled, raw"); AFCD names run from general to specific, so a match there
+  # should outrank the same word later in a name ("Juice, apple, ...").
+  HEAD_NOUN_WEIGHT = 5.0
+  FOOD_NAME_WEIGHT = 1.0
+
+  # Returns the best matches first. bm25 scores are negative, lower is better.
+  def full_text_search(fts_query, limit)
+    ids = Food.connection.select_values(Food.sanitize_sql_array([ <<~SQL, fts_query, limit ]))
+      SELECT rowid FROM foods_fts
+      WHERE foods_fts MATCH ?
+      ORDER BY bm25(foods_fts, #{HEAD_NOUN_WEIGHT}, #{FOOD_NAME_WEIGHT})
+      LIMIT ?
+    SQL
+
+    Food.where(id: ids).index_by(&:id).values_at(*ids)
+  end
+
+  # Fallback for input full-text search can't match, such as part of a word.
+  # Shorter names first: with fewer qualifiers they are the more general food.
+  def substring_search(query, limit)
+    Food.where("LOWER(food_name) LIKE LOWER(?)", "%#{query}%")
+        .order(Arel.sql("LENGTH(food_name), food_name"))
+        .limit(limit)
+        .to_a
+  end
 
   # Builds an FTS5 query that treats the user's input as plain words.
   #

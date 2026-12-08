@@ -94,6 +94,44 @@ RSpec.describe FoodTool do
       expect(keys_of(search(query: "beef"))).to be_empty
       expect(keys_of(search(query: "lamb"))).to eq([ "F000666" ])
     end
+
+    it "stops finding a food after it is deleted" do
+      beef_mince.destroy!
+
+      expect(keys_of(search(query: "beef"))).to be_empty
+    end
+  end
+
+  describe "ranking" do
+    # Created with the lowest primary key, so it would come first if results
+    # were returned in table order. Its name is short, so it would also come
+    # first under plain bm25, which favours short documents; only the head
+    # noun weight puts the apples above it.
+    def create_decoy(food_name)
+      create(:food, id: Food.minimum(:id) - 1, food_name: food_name)
+    end
+
+    it "ranks foods named after the word above foods that only mention it" do
+      create_decoy("Juice, apple, cloudy")
+
+      expect(search(query: "apple")[:results].first(2).pluck("food_name")).to all(start_with("Apple,"))
+    end
+
+    it "ranks shorter names first among foods with the same head noun" do
+      decoy = create_decoy("Apple, granny smith, peeled, raw, organic, imported")
+
+      expect(keys_of(search(query: "apple")).first(3)).to eq([ "F000091", "F000092", decoy.public_food_key ])
+    end
+
+    it "keeps the best matches when the limit cuts the results" do
+      create_decoy("Juice, apple, cloudy")
+
+      expect(keys_of(search(query: "apple", limit: 2))).to eq(%w[F000091 F000092])
+    end
+
+    it "orders substring fallback results from shortest to longest name" do
+      expect(keys_of(search(query: "ppl"))).to eq(%w[F000091 F002955 F000092 F004663])
+    end
   end
 
   describe "punctuation and FTS5 syntax in the query" do
@@ -221,22 +259,6 @@ RSpec.describe FoodTool do
 
         expect(row.keys).not_to include("vitamin_c", "energy_without_dietary_fibre_equated_kcal")
       end
-    end
-  end
-
-  # Known bugs from doc/audit/01-critical-bugs.md. `pending` runs each example
-  # and expects it to fail; once the bug is fixed the example passes, RSpec
-  # reports it as a failure, and the `pending` line should be removed.
-  describe "known bugs" do
-    it "ranks the closest match first" do
-      pending "audit 1.5: results are returned in primary-key order, not by relevance"
-
-      # Lowest primary key, so it comes first when results are unranked,
-      # but its long name gives it a lower bm25 score than the plain apples.
-      create(:food, id: Food.minimum(:id) - 1,
-                    food_name: "Pie, apple, commercial, frozen, baked from frozen, with pastry")
-
-      expect(search(query: "apple")[:results].first["food_name"]).to start_with("Apple,")
     end
   end
 end
