@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-gem "rails", "~> 7.2.3", ">= 7.2.3.1"
+gem "rails", "~> 8.1.4", ">= 8.1.4.1"
 gem "sprockets-rails"
 gem "sqlite3", ">= 1.4"
 gem "puma", ">= 5.0"
@@ -19,6 +19,8 @@ group :development, :test do
   gem "annotaterb", "~> 4.22"
   gem "awesome_print", "~> 1.9"
   gem "roo", "~> 3.0"
+  gem "rspec-rails", "~> 8.1"
+  gem "factory_bot_rails", "~> 6.5"
 end
 
 group :development do
@@ -26,14 +28,14 @@ group :development do
 end
 
 group :development do
-  gem 'capistrano'
-  gem 'capistrano-rails'
-  gem 'capistrano-bundler'
-  gem 'capistrano-rbenv'        # or capistrano-rvm depending on your ruby manager
+  gem "capistrano"
+  gem "capistrano-rails"
+  gem "capistrano-bundler"
+  gem "capistrano-rbenv"        # or capistrano-rvm depending on your ruby manager
   gem "capistrano3-puma", "~> 7.1"
-  gem 'capistrano-nvm', require: false
+  gem "capistrano-nvm", require: false
 
   # capistrano
-  gem "ed25519", "~> 1.4" 
+  gem "ed25519", "~> 1.4"
   gem "bcrypt_pbkdf", "~> 1.1"
 end

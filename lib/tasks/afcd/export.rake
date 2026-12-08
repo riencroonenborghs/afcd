@@ -32,7 +32,7 @@ namespace :afcd do
     CSV.open(output_path, "w", force_quotes: true) do |csv|
       (header_row..last_row).each do |row_num|
         row = sheet.row(row_num)
-        row = row.map { |x| x.is_a?(String) ? x.gsub(/\n/,"") : x } # clean up
+        row = row.map { |x| x.is_a?(String) ? x.gsub(/\n/, "") : x } # clean up
         # Skip rows that are entirely nil (e.g. any blank rows after the header block)
         next if row.all?(&:nil?)
 

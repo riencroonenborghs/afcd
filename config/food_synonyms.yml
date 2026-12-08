@@ -1,0 +1,56 @@
+# Words people search with → the words AFCD uses for the same thing.
+#
+# FoodSearch replaces a matching word or phrase in the query with "any of":
+# the original term plus each listed alternative. Keys and alternatives are
+# lower-case words; both may be several words ("ground beef", "beef mince").
+# Longer keys win over shorter ones that start at the same word.
+#
+# Only list alternatives that occur in AFCD food names: a term AFCD never uses
+# adds nothing. Grow this list from queries that return no results (logged by
+# FoodTool as "0 matches").
+
+# US / UK spelling and naming → Australian
+yogurt: [yoghurt]
+cilantro: [coriander]
+bell pepper: [capsicum]
+courgette: [zucchini]
+aubergine: [eggplant]
+cantaloupe: [rockmelon]
+arugula: [rocket]
+scallion: [spring onion]
+green onion: [spring onion]
+garbanzo: [chickpea]
+chick pea: [chickpea]
+shrimp: [prawn]
+cookie: [biscuit]
+candy: [confectionery]
+lolly: [confectionery]
+lollies: [confectionery]
+fries: [chips]
+french fries: [chips]
+potato chips: [crisps]
+oatmeal: [porridge, oats]
+ketchup: [tomato sauce]
+soda: [soft drink]
+powdered sugar: [icing sugar]
+confectioners sugar: [icing sugar]
+cornstarch: [cornflour]
+all purpose flour: [plain flour]
+heavy cream: [thickened cream]
+rutabaga: [swede]
+kumara: [sweet potato]
+beet: [beetroot]
+swiss chard: [silverbeet]
+mangetout: [snow pea]
+papaya: [pawpaw]
+pawpaw: [papaya]
+tinned: [canned]
+
+# Minced meat
+ground beef: [beef mince]
+ground chicken: [chicken mince]
+ground pork: [pork mince]
+ground lamb: [lamb mince]
+
+# Cooking state: AFCD names the method, rarely "cooked"
+cooked: [boiled, baked, grilled, fried, roasted, steamed, stewed, microwaved, poached]

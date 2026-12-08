@@ -287,26 +287,34 @@
 #  index_foods_on_public_food_key  (public_food_key) UNIQUE
 #
 class Food < ApplicationRecord
-  def as_json(verbose: false)
-    if verbose
-      attrs = attributes.except("id", "created_at", "updated_at").compact
-      attrs["energy_with_dietary_fibre_equated_kcal"] = kj_to_kcal(attrs["energy_with_dietary_fibre_equated"]) if attrs["energy_with_dietary_fibre_equated"]
-      attrs["energy_without_dietary_fibre_equated_kcal"] = kj_to_kcal(attrs["energy_without_dietary_fibre_equated"]) if attrs["energy_without_dietary_fibre_equated"]
-      attrs
-    else
-      attrs = attributes.slice(
-        "public_food_key", "food_name", "classification",
-        "energy_with_dietary_fibre_equated", "protein", "fat_total",
-        "available_carbohydrate_without_sugar_alcohols", "total_dietary_fibre"
-      ).compact
-      attrs["energy_with_dietary_fibre_equated_kcal"] = kj_to_kcal(attrs["energy_with_dietary_fibre_equated"]) if attrs["energy_with_dietary_fibre_equated"]
-      attrs
-    end
+  DATASET = "AFCD Release 3 (Food Standards Australia New Zealand)"
+  BASIS = "per 100 g edible portion"
+  IDENTITY = %w[public_food_key food_name classification derivation].freeze
+
+  # Identity fields plus the selected nutrients, each as { value, unit } per
+  # 100 g. Values are plain numbers (BigDecimal columns become floats); a
+  # nutrient that was not analysed has value null when include_missing is set
+  # and is left out otherwise.
+  def to_tool_json(selection = Nutrient.select(nil))
+    attributes.slice(*IDENTITY).merge("nutrients" => nutrients_json(selection))
+  end
+
+  # Value per 100 g as a plain number, or nil if not analysed. Computed kcal
+  # values are rounded to one decimal unless precise (for scaling).
+  def nutrient_value(definition, precise: false)
+    value = definition.value_for(self)
+    value = value.round(1) if value && !precise && !definition.stored?
+    value.is_a?(BigDecimal) ? value.to_f : value
   end
 
   private
 
-  def kj_to_kcal(kj)
-    (kj * 0.239006).round(1)
+  def nutrients_json(selection)
+    selection.definitions.each_with_object({}) do |definition, nutrients|
+      value = nutrient_value(definition)
+      next if value.nil? && !selection.include_missing
+
+      nutrients[definition.column] = { "value" => value, "unit" => definition.unit }
+    end
   end
 end

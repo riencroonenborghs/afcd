@@ -1,0 +1,1443 @@
+# Nutrient columns of the foods table: label, unit and group for each, and the
+# AFCD spreadsheet header it is imported from. All values are per 100 g of edible
+# portion. Generated once from the afcd:import column map; edit by hand from now on.
+#
+# Groups: energy, macronutrients, sugars, other_carbohydrates, organic_acids, minerals, contaminants, carotenoids, other, vitamins, fatty_acids, amino_acids
+energy_with_dietary_fibre_equated:
+  label: Energy with dietary fibre, equated
+  unit: kJ
+  group: energy
+  source_header: Energy with dietary fibre, equated (kJ)
+  note: Energy as used on Australian food labels.
+energy_without_dietary_fibre_equated:
+  label: Energy, without dietary fibre, equated
+  unit: kJ
+  group: energy
+  source_header: Energy, without dietary fibre, equated (kJ)
+moisture_water:
+  label: Moisture (water)
+  unit: g
+  group: macronutrients
+  source_header: Moisture (water) (g)
+protein:
+  label: Protein
+  unit: g
+  group: macronutrients
+  source_header: Protein (g)
+nitrogen:
+  label: Nitrogen
+  unit: g
+  group: macronutrients
+  source_header: Nitrogen (g)
+fat_total:
+  label: Fat, total
+  unit: g
+  group: macronutrients
+  source_header: Fat, total (g)
+ash:
+  label: Ash
+  unit: g
+  group: macronutrients
+  source_header: Ash (g)
+total_dietary_fibre:
+  label: Total dietary fibre
+  unit: g
+  group: macronutrients
+  source_header: Total dietary fibre (g)
+alcohol:
+  label: Alcohol
+  unit: g
+  group: macronutrients
+  source_header: Alcohol (g)
+fructose:
+  label: Fructose
+  unit: g
+  group: sugars
+  source_header: Fructose (g)
+glucose:
+  label: Glucose
+  unit: g
+  group: sugars
+  source_header: Glucose (g)
+sucrose:
+  label: Sucrose
+  unit: g
+  group: sugars
+  source_header: Sucrose(g)
+maltose:
+  label: Maltose
+  unit: g
+  group: sugars
+  source_header: Maltose (g)
+lactose:
+  label: Lactose
+  unit: g
+  group: sugars
+  source_header: Lactose (g)
+galactose:
+  label: Galactose
+  unit: g
+  group: sugars
+  source_header: Galactose (g)
+total_sugars:
+  label: Total sugars
+  unit: g
+  group: sugars
+  source_header: Total sugars (g)
+added_sugars:
+  label: Added sugars
+  unit: g
+  group: sugars
+  source_header: Added sugars (g)
+free_sugars:
+  label: Free sugars
+  unit: g
+  group: sugars
+  source_header: Free sugars (g)
+starch:
+  label: Starch
+  unit: g
+  group: macronutrients
+  source_header: Starch (g)
+dextrin:
+  label: Dextrin
+  unit: g
+  group: other_carbohydrates
+  source_header: Dextrin (g)
+glycerol:
+  label: Glycerol
+  unit: g
+  group: other_carbohydrates
+  source_header: Glycerol (g)
+glycogen:
+  label: Glycogen
+  unit: g
+  group: other_carbohydrates
+  source_header: Glycogen (g)
+inulin:
+  label: Inulin
+  unit: g
+  group: other_carbohydrates
+  source_header: Inulin (g)
+erythritol:
+  label: Erythritol
+  unit: g
+  group: other_carbohydrates
+  source_header: Erythritol (g)
+maltitol:
+  label: Maltitol
+  unit: g
+  group: other_carbohydrates
+  source_header: Maltitol (g)
+mannitol:
+  label: Mannitol
+  unit: g
+  group: other_carbohydrates
+  source_header: Mannitol (g)
+xylitol:
+  label: Xylitol
+  unit: g
+  group: other_carbohydrates
+  source_header: Xylitol (g)
+maltodextrin:
+  label: Maltodextrin
+  unit: g
+  group: other_carbohydrates
+  source_header: Maltodextrin (g)
+oligosaccharides:
+  label: Oligosaccharides
+  unit: g
+  group: other_carbohydrates
+  source_header: Oligosaccharides  (g)
+polydextrose:
+  label: Polydextrose
+  unit: g
+  group: other_carbohydrates
+  source_header: Polydextrose (g)
+raffinose:
+  label: Raffinose
+  unit: g
+  group: other_carbohydrates
+  source_header: Raffinose (g)
+stachyose:
+  label: Stachyose
+  unit: g
+  group: other_carbohydrates
+  source_header: Stachyose (g)
+sorbitol:
+  label: Sorbitol
+  unit: g
+  group: other_carbohydrates
+  source_header: Sorbitol (g)
+resistant_starch:
+  label: Resistant starch
+  unit: g
+  group: macronutrients
+  source_header: Resistant starch (g)
+available_carbohydrate_without_sugar_alcohols:
+  label: Available carbohydrate, without sugar alcohols
+  unit: g
+  group: macronutrients
+  source_header: Available carbohydrate, without sugar alcohols (g)
+  note: Carbohydrate as used on Australian food labels; excludes fibre.
+available_carbohydrate_with_sugar_alcohols:
+  label: Available carbohydrate, with sugar alcohols
+  unit: g
+  group: macronutrients
+  source_header: Available carbohydrate, with sugar alcohols (g)
+acetic_acid:
+  label: Acetic acid
+  unit: g
+  group: organic_acids
+  source_header: Acetic acid (g)
+citric_acid:
+  label: Citric acid
+  unit: g
+  group: organic_acids
+  source_header: Citric acid (g)
+fumaric_acid:
+  label: Fumaric acid
+  unit: g
+  group: organic_acids
+  source_header: Fumaric acid (g)
+lactic_acid:
+  label: Lactic acid
+  unit: g
+  group: organic_acids
+  source_header: Lactic acid (g)
+malic_acid:
+  label: Malic acid
+  unit: g
+  group: organic_acids
+  source_header: Malic acid (g)
+oxalic_acid:
+  label: Oxalic acid
+  unit: g
+  group: organic_acids
+  source_header: Oxalic acid (g)
+propionic_acid:
+  label: Propionic acid
+  unit: g
+  group: organic_acids
+  source_header: Propionic acid (g)
+quinic_acid:
+  label: Quinic acid
+  unit: g
+  group: organic_acids
+  source_header: Quinic acid (g)
+shikimic_acid:
+  label: Shikimic acid
+  unit: g
+  group: organic_acids
+  source_header: Shikimic acid (g)
+succinic_acid:
+  label: Succinic acid
+  unit: g
+  group: organic_acids
+  source_header: Succinic acid (g)
+tartaric_acid:
+  label: Tartaric acid
+  unit: g
+  group: organic_acids
+  source_header: Tartaric acid (g)
+aluminium_al:
+  label: Aluminium (Al)
+  unit: µg
+  group: contaminants
+  source_header: Aluminium (Al) (ug)
+antimony_sb:
+  label: Antimony (Sb)
+  unit: µg
+  group: contaminants
+  source_header: Antimony (Sb) (ug)
+arsenic_as:
+  label: Arsenic (As)
+  unit: µg
+  group: contaminants
+  source_header: Arsenic (As) (ug)
+cadmium_cd:
+  label: Cadmium (Cd)
+  unit: µg
+  group: contaminants
+  source_header: Cadmium (Cd) (ug)
+calcium_ca:
+  label: Calcium (Ca)
+  unit: mg
+  group: minerals
+  source_header: Calcium (Ca) (mg)
+chromium_cr:
+  label: Chromium (Cr)
+  unit: µg
+  group: minerals
+  source_header: Chromium (Cr) (ug)
+chloride_cl:
+  label: Chloride (Cl)
+  unit: mg
+  group: minerals
+  source_header: Chloride (Cl) (mg)
+cobalt_co:
+  label: Cobalt (Co)
+  unit: µg
+  group: minerals
+  source_header: Cobalt (Co) (ug)
+copper_cu:
+  label: Copper (Cu)
+  unit: mg
+  group: minerals
+  source_header: Copper (Cu) (mg)
+fluoride_f:
+  label: Fluoride (F)
+  unit: µg
+  group: minerals
+  source_header: Fluoride (F) (ug)
+iodine_i:
+  label: Iodine (I)
+  unit: µg
+  group: minerals
+  source_header: Iodine (I) (ug)
+iron_fe:
+  label: Iron (Fe)
+  unit: mg
+  group: minerals
+  source_header: Iron (Fe) (mg)
+lead_pb:
+  label: Lead (Pb)
+  unit: µg
+  group: contaminants
+  source_header: Lead (Pb) (ug)
+magnesium_mg:
+  label: Magnesium (Mg)
+  unit: mg
+  group: minerals
+  source_header: Magnesium (Mg) (mg)
+manganese_mn:
+  label: Manganese (Mn)
+  unit: mg
+  group: minerals
+  source_header: Manganese (Mn) (mg)
+mercury_hg:
+  label: Mercury (Hg)
+  unit: µg
+  group: contaminants
+  source_header: Mercury (Hg) (ug)
+molybdenum_mo:
+  label: Molybdenum (Mo)
+  unit: µg
+  group: minerals
+  source_header: Molybdenum (Mo) (ug)
+nickel_ni:
+  label: Nickel (Ni)
+  unit: µg
+  group: contaminants
+  source_header: Nickel (Ni) (ug)
+phosphorus_p:
+  label: Phosphorus (P)
+  unit: mg
+  group: minerals
+  source_header: Phosphorus (P) (mg)
+potassium_k:
+  label: Potassium (K)
+  unit: mg
+  group: minerals
+  source_header: Potassium (K) (mg)
+selenium_se:
+  label: Selenium (Se)
+  unit: µg
+  group: minerals
+  source_header: Selenium (Se) (ug)
+sodium_na:
+  label: Sodium (Na)
+  unit: mg
+  group: minerals
+  source_header: Sodium (Na) (mg)
+sulphur_s:
+  label: Sulphur (S)
+  unit: mg
+  group: minerals
+  source_header: Sulphur (S) (mg)
+tin_sn:
+  label: Tin (Sn)
+  unit: µg
+  group: contaminants
+  source_header: Tin (Sn) (ug)
+zinc_zn:
+  label: Zinc (Zn)
+  unit: mg
+  group: minerals
+  source_header: Zinc (Zn) (mg)
+retinol_preformed_vitamin_a:
+  label: Retinol (preformed vitamin A)
+  unit: µg
+  group: vitamins
+  source_header: Retinol (preformed vitamin A) (ug)
+alpha_carotene:
+  label: Alpha-carotene
+  unit: µg
+  group: carotenoids
+  source_header: Alpha-carotene (ug)
+beta_carotene:
+  label: Beta-carotene
+  unit: µg
+  group: carotenoids
+  source_header: Beta-carotene (ug)
+cryptoxanthin:
+  label: Cryptoxanthin
+  unit: µg
+  group: carotenoids
+  source_header: Cryptoxanthin (ug)
+beta_carotene_equivalents_provitamin_a:
+  label: Beta-carotene equivalents (provitamin A)
+  unit: µg
+  group: vitamins
+  source_header: Beta-carotene equivalents (provitamin A) (ug)
+vitamin_a_retinol_equivalents:
+  label: Vitamin A retinol equivalents
+  unit: µg
+  group: vitamins
+  source_header: Vitamin A retinol equivalents (ug)
+lutein:
+  label: Lutein
+  unit: µg
+  group: carotenoids
+  source_header: Lutein (ug)
+lycopene:
+  label: Lycopene
+  unit: µg
+  group: carotenoids
+  source_header: Lycopene (ug)
+xanthophyl:
+  label: Xanthophyl
+  unit: µg
+  group: carotenoids
+  source_header: Xanthophyl (ug)
+thiamin_b1:
+  label: Thiamin (B1)
+  unit: mg
+  group: vitamins
+  source_header: Thiamin (B1) (mg)
+riboflavin_b2:
+  label: Riboflavin (B2)
+  unit: mg
+  group: vitamins
+  source_header: Riboflavin (B2) (mg)
+niacin_b3:
+  label: Niacin (B3)
+  unit: mg
+  group: vitamins
+  source_header: Niacin (B3) (mg)
+niacin_derived_from_tryptophan:
+  label: Niacin derived from tryptophan
+  unit: mg
+  group: vitamins
+  source_header: Niacin derived from tryptophan (mg)
+niacin_derived_equivalents:
+  label: Niacin derived equivalents
+  unit: mg
+  group: vitamins
+  source_header: Niacin derived equivalents (mg)
+pantothenic_acid_b5:
+  label: Pantothenic acid (B5)
+  unit: mg
+  group: vitamins
+  source_header: Pantothenic acid (B5) (mg)
+pyridoxine_b6:
+  label: Pyridoxine (B6)
+  unit: mg
+  group: vitamins
+  source_header: Pyridoxine (B6) (mg)
+biotin_b7:
+  label: Biotin (B7)
+  unit: µg
+  group: vitamins
+  source_header: Biotin (B7) (ug)
+cobalamin_b12:
+  label: Cobalamin (B12)
+  unit: µg
+  group: vitamins
+  source_header: Cobalamin (B12) (ug)
+folate_natural:
+  label: Folate, natural
+  unit: µg
+  group: vitamins
+  source_header: Folate, natural (ug)
+folic_acid:
+  label: Folic acid
+  unit: µg
+  group: vitamins
+  source_header: Folic acid (ug)
+total_folates:
+  label: Total folates
+  unit: µg
+  group: vitamins
+  source_header: Total folates (ug)
+dietary_folate_equivalents:
+  label: Dietary folate equivalents
+  unit: µg
+  group: vitamins
+  source_header: Dietary folate equivalents (ug)
+vitamin_c:
+  label: Vitamin C
+  unit: mg
+  group: vitamins
+  source_header: Vitamin C (mg)
+cholecalciferol_d3:
+  label: Cholecalciferol (D3)
+  unit: µg
+  group: vitamins
+  source_header: Cholecalciferol (D3) (ug)
+ergocalciferol_d2:
+  label: Ergocalciferol (D2)
+  unit: µg
+  group: vitamins
+  source_header: Ergocalciferol (D2) (ug)
+hydroxy_cholecalciferol_25_oh_d3:
+  label: 25-hydroxy cholecalciferol (25-OH D3)
+  unit: µg
+  group: vitamins
+  source_header: 25-hydroxy cholecalciferol (25-OH D3) (ug)
+hydroxy_ergocalciferol_25_oh_d2:
+  label: 25-hydroxy ergocalciferol (25-OH D2)
+  unit: µg
+  group: vitamins
+  source_header: 25-hydroxy ergocalciferol (25-OH D2) (ug)
+vitamin_d3_equivalents:
+  label: Vitamin D3 equivalents
+  unit: µg
+  group: vitamins
+  source_header: Vitamin D3 equivalents (ug)
+alpha_tocopherol:
+  label: Alpha tocopherol
+  unit: mg
+  group: vitamins
+  source_header: Alpha tocopherol (mg)
+alpha_tocotrienol:
+  label: Alpha tocotrienol
+  unit: mg
+  group: vitamins
+  source_header: Alpha tocotrienol (mg)
+beta_tocopherol:
+  label: Beta tocopherol
+  unit: mg
+  group: vitamins
+  source_header: Beta tocopherol (mg)
+beta_tocotrienol:
+  label: Beta tocotrienol
+  unit: mg
+  group: vitamins
+  source_header: Beta tocotrienol (mg)
+delta_tocopherol:
+  label: Delta tocopherol
+  unit: mg
+  group: vitamins
+  source_header: Delta tocopherol (mg)
+delta_tocotrienol:
+  label: Delta tocotrienol
+  unit: mg
+  group: vitamins
+  source_header: Delta tocotrienol (mg)
+gamma_tocopherol:
+  label: Gamma tocopherol
+  unit: mg
+  group: vitamins
+  source_header: Gamma tocopherol (mg)
+gamma_tocotrienol:
+  label: Gamma tocotrienol
+  unit: mg
+  group: vitamins
+  source_header: Gamma tocotrienol (mg)
+vitamin_e:
+  label: Vitamin E
+  unit: mg
+  group: vitamins
+  source_header: Vitamin E (mg)
+c4_t:
+  label: C4
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C4 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c6_t:
+  label: C6
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C6 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c8_t:
+  label: C8
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C8 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c10_t:
+  label: C10
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C10 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c11_t:
+  label: C11
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C11 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c12_t:
+  label: C12
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C12 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c13_t:
+  label: C13
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C13 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c14_t:
+  label: C14
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C14 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c15_t:
+  label: C15
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C15 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c16_t:
+  label: C16
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C16 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c17_t:
+  label: C17
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C17 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c18_t:
+  label: C18
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C18 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c19_t:
+  label: C19
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C19 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c20_t:
+  label: C20
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C20 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c21_t:
+  label: C21
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C21 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c22_t:
+  label: C22
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C22 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c23_t:
+  label: C23
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C23 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c24_t:
+  label: C24
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C24 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+total_saturated_fatty_acids_equated_t:
+  label: Total saturated fatty acids, equated
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: Total saturated fatty acids, equated (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c12_1_t:
+  label: C12:1
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C12:1 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c14_1_t:
+  label: C14:1
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C14:1 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c15_1_t:
+  label: C15:1
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C15:1 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c16_1_t:
+  label: C16:1
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C16:1 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c17_1_t:
+  label: C17:1
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C17:1 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c18_1_t:
+  label: C18:1
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C18:1 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c18_1w7_t:
+  label: C18:1w7
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C18:1w7 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c20_1_t:
+  label: C20:1
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C20:1 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c20_1w11_t:
+  label: C20:1w11
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C20:1w11 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c22_1_t:
+  label: C22:1
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C22:1 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c22_1w11_t:
+  label: C22:1w11
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C22:1w11 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c24_1_t:
+  label: C24:1
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C24:1 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+total_monounsaturated_fatty_acids_equated_t:
+  label: Total monounsaturated fatty acids, equated
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: Total monounsaturated fatty acids, equated (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c12_2_t:
+  label: C12:2
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C12:2 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c16_2w4_t:
+  label: C16:2w4
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C16:2w4 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c16_3_t:
+  label: C16:3
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C16:3 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c18_2w6_t:
+  label: C18:2w6
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C18:2w6 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c18_3w3_t:
+  label: C18:3w3
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C18:3w3 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c18_3w4_t:
+  label: C18:3w4
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C18:3w4 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c18_3w6_t:
+  label: C18:3w6
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C18:3w6 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c18_4w1_t:
+  label: C18:4w1
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C18:4w1 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c18_4w3_t:
+  label: C18:4w3
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C18:4w3 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c20_2_t:
+  label: C20:2
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C20:2 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c20_2w6_t:
+  label: C20:2w6
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C20:2w6 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c20_4_t:
+  label: C20:4
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C20:4 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c20_3w3_t:
+  label: C20:3w3
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C20:3w3 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c20_3w6_t:
+  label: C20:3w6
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C20:3w6 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c20_4w3_t:
+  label: C20:4w3
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C20:4w3 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c20_4w6_t:
+  label: C20:4w6
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C20:4w6 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c20_5w3_t:
+  label: C20:5w3
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C20:5w3 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c21_5w3_t:
+  label: C21:5w3
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C21:5w3 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c22_2_t:
+  label: C22:2
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C22:2 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c22_2w6_t:
+  label: C22:2w6
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C22:2w6 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c22_4w6_t:
+  label: C22:4w6
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C22:4w6 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c22_5w3_t:
+  label: C22:5w3
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C22:5w3 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c22_5w6_t:
+  label: C22:5w6
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C22:5w6 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c22_6w3_t:
+  label: C22:6w3
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: C22:6w3 (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+total_polyunsaturated_fatty_acids_equated_t:
+  label: Total polyunsaturated fatty acids, equated
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: Total polyunsaturated fatty acids, equated (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+total_long_chain_omega_3_fatty_acids_equated_t:
+  label: Total long chain omega 3 fatty acids, equated
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: Total long chain omega 3 fatty acids, equated (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+total_undifferentiated_fatty_acids:
+  label: Total undifferentiated fatty acids
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: Total undifferentiated fatty acids (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+total_trans_fatty_acids_imputed_t:
+  label: Total trans fatty acids, imputed
+  unit: "% of total fatty acids"
+  group: fatty_acids
+  source_header: Total trans fatty acids, imputed (%T)
+  note: 'Share of total fatty acids, not a mass: don''t add it to grams.'
+c4_g:
+  label: C4
+  unit: g
+  group: fatty_acids
+  source_header: C4 (g)
+c6_g:
+  label: C6
+  unit: g
+  group: fatty_acids
+  source_header: C6 (g)
+c8_g:
+  label: C8
+  unit: g
+  group: fatty_acids
+  source_header: C8 (g)
+c10_g:
+  label: C10
+  unit: g
+  group: fatty_acids
+  source_header: C10 (g)
+c11_g:
+  label: C11
+  unit: g
+  group: fatty_acids
+  source_header: C11 (g)
+c12_g:
+  label: C12
+  unit: g
+  group: fatty_acids
+  source_header: C12 (g)
+c13_g:
+  label: C13
+  unit: g
+  group: fatty_acids
+  source_header: C13 (g)
+c14_g:
+  label: C14
+  unit: g
+  group: fatty_acids
+  source_header: C14 (g)
+c15_g:
+  label: C15
+  unit: g
+  group: fatty_acids
+  source_header: C15 (g)
+c16_g:
+  label: C16
+  unit: g
+  group: fatty_acids
+  source_header: C16 (g)
+c17_g:
+  label: C17
+  unit: g
+  group: fatty_acids
+  source_header: C17 (g)
+c18_g:
+  label: C18
+  unit: g
+  group: fatty_acids
+  source_header: C18 (g)
+c19_g:
+  label: C19
+  unit: g
+  group: fatty_acids
+  source_header: C19 (g)
+c20_g:
+  label: C20
+  unit: g
+  group: fatty_acids
+  source_header: C20 (g)
+c21_g:
+  label: C21
+  unit: g
+  group: fatty_acids
+  source_header: C21 (g)
+c22_g:
+  label: C22
+  unit: g
+  group: fatty_acids
+  source_header: C22 (g)
+c23_g:
+  label: C23
+  unit: g
+  group: fatty_acids
+  source_header: C23 (g)
+c24_g:
+  label: C24
+  unit: g
+  group: fatty_acids
+  source_header: C24 (g)
+total_saturated_fatty_acids_equated_g:
+  label: Total saturated fatty acids, equated
+  unit: g
+  group: fatty_acids
+  source_header: Total saturated fatty acids, equated (g)
+c12_1_g:
+  label: C12:1
+  unit: g
+  group: fatty_acids
+  source_header: C12:1 (g)
+c14_1_g:
+  label: C14:1
+  unit: g
+  group: fatty_acids
+  source_header: C14:1 (g)
+c15_1_g:
+  label: C15:1
+  unit: g
+  group: fatty_acids
+  source_header: C15:1 (g)
+c16_1_g:
+  label: C16:1
+  unit: g
+  group: fatty_acids
+  source_header: C16:1 (g)
+c17_1_g:
+  label: C17:1
+  unit: g
+  group: fatty_acids
+  source_header: C17:1 (g)
+c18_1_g:
+  label: C18:1
+  unit: g
+  group: fatty_acids
+  source_header: C18:1 (g)
+c18_1w7_g:
+  label: C18:1w7
+  unit: g
+  group: fatty_acids
+  source_header: C18:1w7 (g)
+c20_1_g:
+  label: C20:1
+  unit: g
+  group: fatty_acids
+  source_header: C20:1 (g)
+c20_1w11_mg:
+  label: C20:1w11
+  unit: mg
+  group: fatty_acids
+  source_header: C20:1w11 (mg)
+c22_1_g:
+  label: C22:1
+  unit: g
+  group: fatty_acids
+  source_header: C22:1 (g)
+c22_1w11_mg:
+  label: C22:1w11
+  unit: mg
+  group: fatty_acids
+  source_header: C22:1w11 (mg)
+c24_1_g:
+  label: C24:1
+  unit: g
+  group: fatty_acids
+  source_header: C24:1 (g)
+total_monounsaturated_fatty_acids_equated_g:
+  label: Total monounsaturated fatty acids, equated
+  unit: g
+  group: fatty_acids
+  source_header: Total monounsaturated fatty acids, equated (g)
+c12_2_g:
+  label: C12:2
+  unit: g
+  group: fatty_acids
+  source_header: C12:2 (g)
+c16_2w4_mg:
+  label: C16:2w4
+  unit: mg
+  group: fatty_acids
+  source_header: C16:2w4 (mg)
+c16_3_g:
+  label: C16:3
+  unit: g
+  group: fatty_acids
+  source_header: C16:3 (g)
+c18_2w6_g:
+  label: C18:2w6
+  unit: g
+  group: fatty_acids
+  source_header: C18:2w6 (g)
+c18_3w3_g:
+  label: C18:3w3
+  unit: g
+  group: fatty_acids
+  source_header: C18:3w3 (g)
+c18_3w4_g:
+  label: C18:3w4
+  unit: g
+  group: fatty_acids
+  source_header: C18:3w4 (g)
+c18_3w6_mg:
+  label: C18:3w6
+  unit: mg
+  group: fatty_acids
+  source_header: C18:3w6 (mg)
+c18_4w1_g:
+  label: C18:4w1
+  unit: g
+  group: fatty_acids
+  source_header: C18:4w1 (g)
+c18_4w3_mg:
+  label: C18:4w3
+  unit: mg
+  group: fatty_acids
+  source_header: C18:4w3 (mg)
+c20_2_mg:
+  label: C20:2
+  unit: mg
+  group: fatty_acids
+  source_header: C20:2 (mg)
+c20_2w6_mg:
+  label: C20:2w6
+  unit: mg
+  group: fatty_acids
+  source_header: C20:2w6 (mg)
+c20_3:
+  label: C20:3
+  unit: mg
+  group: fatty_acids
+  source_header: C20:3 (mg)
+c20_3w3_mg:
+  label: C20:3w3
+  unit: mg
+  group: fatty_acids
+  source_header: C20:3w3 (mg)
+c20_3w6_mg:
+  label: C20:3w6
+  unit: mg
+  group: fatty_acids
+  source_header: C20:3w6 (mg)
+c20_4_g:
+  label: C20:4
+  unit: g
+  group: fatty_acids
+  source_header: C20:4 (g)
+c20_4w3_mg:
+  label: C20:4w3
+  unit: mg
+  group: fatty_acids
+  source_header: C20:4w3 (mg)
+c20_4w6_mg:
+  label: C20:4w6
+  unit: mg
+  group: fatty_acids
+  source_header: C20:4w6 (mg)
+c20_5w3_mg:
+  label: C20:5w3
+  unit: mg
+  group: fatty_acids
+  source_header: C20:5w3 (mg)
+c21_5w3_g:
+  label: C21:5w3
+  unit: g
+  group: fatty_acids
+  source_header: C21:5w3 (g)
+c22_5w3_mg:
+  label: C22:5w3
+  unit: mg
+  group: fatty_acids
+  source_header: C22:5w3 (mg)
+c22_4w6_mg:
+  label: C22:4w6
+  unit: mg
+  group: fatty_acids
+  source_header: C22:4w6 (mg)
+c22_2_g:
+  label: C22:2
+  unit: g
+  group: fatty_acids
+  source_header: C22:2 (g)
+c22_2w6_mg:
+  label: C22:2w6
+  unit: mg
+  group: fatty_acids
+  source_header: C22:2w6 (mg)
+c22_5w6_g:
+  label: C22:5w6
+  unit: g
+  group: fatty_acids
+  source_header: C22:5w6 (g)
+c22_6w3_mg:
+  label: C22:6w3
+  unit: mg
+  group: fatty_acids
+  source_header: C22:6w3 (mg)
+total_polyunsaturated_fatty_acids_equated_g:
+  label: Total polyunsaturated fatty acids, equated
+  unit: g
+  group: fatty_acids
+  source_header: Total polyunsaturated fatty acids, equated (g)
+total_long_chain_omega_3_fatty_acids_equated_mg:
+  label: Total long chain omega 3 fatty acids, equated
+  unit: mg
+  group: fatty_acids
+  source_header: Total long chain omega 3 fatty acids, equated (mg)
+total_undifferentiated_fatty_acids_mass_basis:
+  label: Total undifferentiated fatty acids, mass basis
+  unit: mg
+  group: fatty_acids
+  source_header: Total undifferentiated fatty acids, mass basis(mg)
+total_trans_fatty_acids_imputed_mg:
+  label: Total trans fatty acids, imputed
+  unit: mg
+  group: fatty_acids
+  source_header: Total trans fatty acids, imputed (mg)
+caffeine:
+  label: Caffeine
+  unit: mg
+  group: other
+  source_header: Caffeine (mg)
+cholesterol:
+  label: Cholesterol
+  unit: mg
+  group: other
+  source_header: Cholesterol (mg)
+alanine_mg_gn:
+  label: Alanine
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Alanine (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+arginine_mg_gn:
+  label: Arginine
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Arginine (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+aspartic_acid_mg_gn:
+  label: Aspartic acid
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Aspartic acid (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+cystine_plus_cysteine_mg_gn:
+  label: Cystine plus cysteine
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Cystine plus cysteine (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+glutamic_acid_mg_gn:
+  label: Glutamic acid
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Glutamic acid (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+glycine_mg_gn:
+  label: Glycine
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Glycine (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+histidine_mg_gn:
+  label: Histidine
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Histidine (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+isoleucine_mg_gn:
+  label: Isoleucine
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Isoleucine (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+leucine_mg_gn:
+  label: Leucine
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Leucine (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+lysine_mg_gn:
+  label: Lysine
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Lysine (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+methionine_mg_gn:
+  label: Methionine
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Methionine (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+phenylalanine_mg_gn:
+  label: Phenylalanine
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Phenylalanine (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+proline_mg_gn:
+  label: Proline
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Proline (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+serine_mg_gn:
+  label: Serine
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Serine (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+threonine_mg_gn:
+  label: Threonine
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Threonine (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+tyrosine_mg_gn:
+  label: Tyrosine
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Tyrosine (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+tryptophan_mg_gn:
+  label: Tryptophan
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Tryptophan (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+valine_mg_gn:
+  label: Valine
+  unit: mg/g nitrogen
+  group: amino_acids
+  source_header: Valine (mg/gN)
+  note: 'Per gram of nitrogen, a protein-quality measure: not an amount per 100 g
+    of food.'
+alanine_mg:
+  label: Alanine
+  unit: mg
+  group: amino_acids
+  source_header: Alanine (mg)
+arginine_mg:
+  label: Arginine
+  unit: mg
+  group: amino_acids
+  source_header: Arginine (mg)
+aspartic_acid_mg:
+  label: Aspartic acid
+  unit: mg
+  group: amino_acids
+  source_header: Aspartic acid (mg)
+cystine_plus_cysteine_mg:
+  label: Cystine plus cysteine
+  unit: mg
+  group: amino_acids
+  source_header: Cystine plus cysteine (mg)
+glutamic_acid_mg:
+  label: Glutamic acid
+  unit: mg
+  group: amino_acids
+  source_header: Glutamic acid (mg)
+glycine_mg:
+  label: Glycine
+  unit: mg
+  group: amino_acids
+  source_header: Glycine (mg)
+histidine_mg:
+  label: Histidine
+  unit: mg
+  group: amino_acids
+  source_header: Histidine (mg)
+isoleucine_mg:
+  label: Isoleucine
+  unit: mg
+  group: amino_acids
+  source_header: Isoleucine (mg)
+leucine_mg:
+  label: Leucine
+  unit: mg
+  group: amino_acids
+  source_header: Leucine (mg)
+lysine_mg:
+  label: Lysine
+  unit: mg
+  group: amino_acids
+  source_header: Lysine (mg)
+methionine_mg:
+  label: Methionine
+  unit: mg
+  group: amino_acids
+  source_header: Methionine (mg)
+phenylalanine_mg:
+  label: Phenylalanine
+  unit: mg
+  group: amino_acids
+  source_header: Phenylalanine (mg)
+proline_mg:
+  label: Proline
+  unit: mg
+  group: amino_acids
+  source_header: Proline (mg)
+serine_mg:
+  label: Serine
+  unit: mg
+  group: amino_acids
+  source_header: Serine (mg)
+threonine_mg:
+  label: Threonine
+  unit: mg
+  group: amino_acids
+  source_header: Threonine (mg)
+tyrosine_mg:
+  label: Tyrosine
+  unit: mg
+  group: amino_acids
+  source_header: Tyrosine (mg)
+tryptophan_mg:
+  label: Tryptophan
+  unit: mg
+  group: amino_acids
+  source_header: Tryptophan (mg)
+valine_mg:
+  label: Valine
+  unit: mg
+  group: amino_acids
+  source_header: Valine (mg)
