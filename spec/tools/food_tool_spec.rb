@@ -1,0 +1,189 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe FoodTool do
+  subject(:tool) { described_class.new }
+
+  let!(:apple_fuji) { create(:food, :apple_fuji) }
+  let!(:apple_golden_delicious) { create(:food, :apple_golden_delicious) }
+  let!(:cider_apple) { create(:food, :cider_apple) }
+  let!(:juice_apple) { create(:food, :juice_apple) }
+  let!(:beef_mince) { create(:food, :beef_mince) }
+
+  let(:default_keys) do
+    %w[
+      public_food_key food_name classification
+      energy_with_dietary_fibre_equated energy_with_dietary_fibre_equated_kcal
+      protein fat_total available_carbohydrate_without_sugar_alcohols total_dietary_fibre
+    ]
+  end
+  let(:apple_keys) { %w[F000091 F000092 F002955 F004663] }
+
+  def search(**args)
+    tool.call(**args)
+  end
+
+  def keys_of(response)
+    response[:results].map { |row| row["public_food_key"] }
+  end
+
+  describe "MCP contract" do
+    it "is exposed under the documented tool name" do
+      expect(described_class.tool_name).to eq("query_afcd_food_database")
+    end
+
+    it "is annotated as read-only and closed-world" do
+      expect(described_class.annotations).to include(read_only_hint: true, open_world_hint: false)
+    end
+
+    it "requires query and allows verbose and limit" do
+      schema = described_class.input_schema_to_json
+
+      expect(schema[:required]).to eq([ "query" ])
+      expect(schema[:properties].keys).to contain_exactly(:query, :verbose, :limit)
+    end
+
+    it "rejects an empty query during schema validation" do
+      expect { tool.call_with_schema_validation!(query: "") }
+        .to raise_error(FastMcp::Tool::InvalidArgumentsError)
+    end
+  end
+
+  describe "search" do
+    it "finds every food whose name contains the word" do
+      response = search(query: "apple")
+
+      expect(response[:count]).to eq(4)
+      expect(keys_of(response)).to match_array(apple_keys)
+    end
+
+    it "matches word prefixes" do
+      expect(keys_of(search(query: "app"))).to match_array(apple_keys)
+    end
+
+    it "requires every word to match" do
+      expect(keys_of(search(query: "apple raw"))).to contain_exactly("F000091", "F000092")
+    end
+
+    it "is case-insensitive" do
+      expect(keys_of(search(query: "BEEF Mince"))).to eq(keys_of(search(query: "beef mince")))
+    end
+
+    it "falls back to substring matching when full-text search finds nothing" do
+      # "ppl" is not a word prefix, so FTS5 returns nothing and the LIKE fallback runs.
+      expect(keys_of(search(query: "ppl"))).to match_array(apple_keys)
+    end
+
+    it "returns an empty result when nothing matches" do
+      expect(search(query: "zzzz")).to eq(count: 0, results: [])
+    end
+
+    it "finds foods added after the index was built" do
+      quandong = create(:food, food_name: "Quandong, raw")
+
+      expect(keys_of(search(query: "quandong"))).to eq([ quandong.public_food_key ])
+    end
+
+    it "stops finding a food under its old name after a rename" do
+      beef_mince.update!(food_name: "Lamb, mince, raw")
+
+      expect(keys_of(search(query: "beef"))).to be_empty
+      expect(keys_of(search(query: "lamb"))).to eq([ "F000666" ])
+    end
+  end
+
+  describe "limit" do
+    it "limits the number of rows returned" do
+      expect(search(query: "apple", limit: 2)[:count]).to eq(2)
+    end
+
+    it "limits the substring fallback too" do
+      expect(search(query: "ppl", limit: 2)[:count]).to eq(2)
+    end
+
+    it "raises a limit below 1 to 1" do
+      expect(search(query: "apple", limit: 0)[:count]).to eq(1)
+      expect(search(query: "apple", limit: -5)[:count]).to eq(1)
+    end
+
+    it "caps the limit at 50" do
+      create_list(:food, 51, food_name: "Bulk food")
+
+      expect(search(query: "bulk", limit: 500)[:count]).to eq(50)
+    end
+
+    it "defaults to 10 rows" do
+      create_list(:food, 11, food_name: "Bulk food")
+
+      expect(search(query: "bulk")[:count]).to eq(10)
+    end
+  end
+
+  describe "output" do
+    it "returns the summary fields by default" do
+      row = search(query: "fuji")[:results].sole
+
+      expect(row.keys).to match_array(default_keys)
+      expect(row).to include(
+        "food_name" => "Apple, fuji, unpeeled, raw",
+        "energy_with_dietary_fibre_equated" => 245
+      )
+      expect(row["protein"]).to be_within(0.001).of(0.3)
+    end
+
+    it "converts kilojoules to kilocalories rounded to one decimal" do
+      row = search(query: "fuji")[:results].sole
+
+      expect(row["energy_with_dietary_fibre_equated_kcal"]).to be_within(0.001).of(58.6)
+    end
+
+    context "when verbose" do
+      it "returns every analysed nutrient and both kcal values" do
+        row = search(query: "fuji", verbose: true)[:results].sole
+
+        expect(row["total_sugars"]).to be_within(0.001).of(12.1)
+        expect(row["sodium_na"]).to be_within(0.001).of(2)
+        expect(row["derivation"]).to eq("Analysed")
+        expect(row["energy_without_dietary_fibre_equated_kcal"]).to be_within(0.001).of(54.0)
+        expect(row.keys).not_to include("id", "created_at", "updated_at")
+      end
+
+      it "omits nutrients that were not analysed" do
+        row = search(query: "beef", verbose: true)[:results].sole
+
+        expect(row.keys).not_to include("vitamin_c", "energy_without_dietary_fibre_equated_kcal")
+      end
+    end
+  end
+
+  # Known bugs from doc/audit/01-critical-bugs.md. `pending` runs each example
+  # and expects it to fail; once the bug is fixed the example passes, RSpec
+  # reports it as a failure, and the `pending` line should be removed.
+  describe "known bugs" do
+    it "accepts AFCD-style names with punctuation" do
+      pending "audit 1.2: punctuation is passed to FTS5 as query syntax"
+
+      expect(keys_of(search(query: "Apple, fuji"))).to eq([ "F000091" ])
+      expect { search(query: "low-fat milk") }.not_to raise_error
+      expect { search(query: "100% juice") }.not_to raise_error
+    end
+
+    it "uses the default limit when limit is null" do
+      pending "audit 1.4: limit: nil becomes 0 and is clamped to 1"
+
+      expect(search(query: "apple", limit: nil)[:count]).to eq(4)
+    end
+
+    it "ranks the closest match first" do
+      pending "audit 1.5: results are returned in primary-key order, not by relevance"
+
+      # Lowest primary key, so it comes first when results are unranked,
+      # but its long name gives it a lower bm25 score than the plain apples.
+      create(:food, id: Food.minimum(:id) - 1,
+                    food_name: "Pie, apple, commercial, frozen, baked from frozen, with pastry")
+
+      expect(search(query: "apple")[:results].first["food_name"]).to start_with("Apple,")
+    end
+  end
+end

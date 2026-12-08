@@ -19,6 +19,8 @@ group :development, :test do
   gem "annotaterb", "~> 4.22"
   gem "awesome_print", "~> 1.9"
   gem "roo", "~> 3.0"
+  gem "rspec-rails", "~> 8.1"
+  gem "factory_bot_rails", "~> 6.5"
 end
 
 group :development do
