@@ -6,7 +6,7 @@ Built with Ruby on Rails 7.2, [fast-mcp](https://github.com/yjacket/fast-mcp), a
 
 ## Requirements
 
-- Ruby 3.3.9
+- Ruby 4.0.10
 - SQLite (with FTS5, included in macOS system SQLite)
 
 ## Setup
