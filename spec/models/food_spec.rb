@@ -289,22 +289,57 @@
 require "rails_helper"
 
 RSpec.describe Food do
-  describe "#as_json" do
-    let(:food) { create(:food, :apple_fuji) }
+  let(:food) { create(:food, :apple_fuji) }
 
-    it "returns decimal nutrients as floats" do
-      expect(food.as_json).to include("protein" => 0.3, "total_dietary_fibre" => 2.4)
-      expect(food.as_json.values).to all(satisfy { |value| !value.is_a?(BigDecimal) })
+  describe "#to_tool_json" do
+    it "returns the identity fields and the default panel" do
+      json = food.to_tool_json
+
+      expect(json.except("nutrients")).to eq(
+        "public_food_key" => "F000091", "food_name" => "Apple, fuji, unpeeled, raw",
+        "classification" => "16101", "derivation" => "Analysed"
+      )
+      expect(json["nutrients"].keys).to eq(Nutrient::DEFAULT_PANEL)
     end
 
-    it "returns decimal nutrients as floats in verbose mode" do
-      expect(food.as_json(verbose: true)).to include("total_sugars" => 12.1, "sodium_na" => 2.0)
-      expect(food.as_json(verbose: true).values).to all(satisfy { |value| !value.is_a?(BigDecimal) })
+    it "returns decimal nutrients as floats with their unit" do
+      expect(food.to_tool_json["nutrients"]["protein"]).to eq("value" => 0.3, "unit" => "g")
+      expect(food.to_tool_json["nutrients"]["protein"]["value"]).to be_a(Float)
     end
 
     it "keeps kilojoules as an integer and adds kilocalories" do
-      expect(food.as_json).to include("energy_with_dietary_fibre_equated" => 245,
-                                      "energy_with_dietary_fibre_equated_kcal" => 58.6)
+      expect(food.to_tool_json["nutrients"]).to include(
+        "energy_with_dietary_fibre_equated" => { "value" => 245, "unit" => "kJ" },
+        "energy_with_dietary_fibre_equated_kcal" => { "value" => 58.6, "unit" => "kcal" }
+      )
+    end
+
+    it "keeps missing nutrients when the selection names them" do
+      json = food.to_tool_json(Nutrient.select(%w[iron_fe]))
+
+      expect(json["nutrients"]).to eq("iron_fe" => { "value" => nil, "unit" => "mg" })
+    end
+
+    it "leaves out missing nutrients when the selection is a group" do
+      json = food.to_tool_json(Nutrient.select(%w[vitamins]))
+
+      expect(json["nutrients"]).to eq("vitamin_c" => { "value" => 5.0, "unit" => "mg" })
+    end
+  end
+
+  describe "#nutrient_value" do
+    let(:kcal) { Nutrient.find("energy_with_dietary_fibre_equated_kcal") }
+
+    it "rounds computed kcal to one decimal" do
+      expect(food.nutrient_value(kcal)).to eq(58.6)
+    end
+
+    it "keeps computed kcal unrounded when precise" do
+      expect(food.nutrient_value(kcal, precise: true)).to be_within(1e-9).of(245 * Nutrient::KCAL_PER_KJ)
+    end
+
+    it "is nil for a nutrient that was not analysed" do
+      expect(food.nutrient_value(Nutrient.find("iron_fe"))).to be_nil
     end
   end
 end

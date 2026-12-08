@@ -11,13 +11,7 @@ RSpec.describe FoodTool do
   let!(:juice_apple) { create(:food, :juice_apple) }
   let!(:beef_mince) { create(:food, :beef_mince) }
 
-  let(:default_keys) do
-    %w[
-      public_food_key food_name classification
-      energy_with_dietary_fibre_equated energy_with_dietary_fibre_equated_kcal
-      protein fat_total available_carbohydrate_without_sugar_alcohols total_dietary_fibre
-    ]
-  end
+  let(:identity_keys) { %w[public_food_key food_name classification derivation nutrients] }
   let(:apple_keys) { %w[F000091 F000092 F002955 F004663] }
 
   # Goes through call_with_schema_validation!, the entry point fast-mcp uses,
@@ -30,6 +24,11 @@ RSpec.describe FoodTool do
     return result if result[:isError]
 
     JSON.parse(result[:content].sole[:text]).transform_keys(&:to_sym)
+  end
+
+  def empty_response
+    { dataset: Food::DATASET, basis: Food::BASIS, match: "none", total_matches: 0, returned: 0, results: [],
+      hint: FoodTool::NO_MATCH_HINT }
   end
 
   def keys_of(response)
@@ -45,11 +44,11 @@ RSpec.describe FoodTool do
       expect(described_class.annotations).to include(read_only_hint: true, open_world_hint: false)
     end
 
-    it "requires query and allows verbose and limit" do
+    it "requires query and allows nutrients, limit and verbose" do
       schema = described_class.input_schema_to_json
 
       expect(schema[:required]).to eq([ "query" ])
-      expect(schema[:properties].keys).to contain_exactly(:query, :verbose, :limit)
+      expect(schema[:properties].keys).to contain_exactly(:query, :nutrients, :limit, :verbose)
     end
 
     it "rejects an empty query during schema validation" do
@@ -87,7 +86,7 @@ RSpec.describe FoodTool do
     end
 
     it "returns an empty result with a hint when nothing matches" do
-      expect(search(query: "zzzz")).to eq(match: "none", total_matches: 0, returned: 0, results: [], hint: FoodTool::NO_MATCH_HINT)
+      expect(search(query: "zzzz")).to eq(empty_response)
     end
 
     it "finds foods added after the index was built" do
@@ -178,7 +177,7 @@ RSpec.describe FoodTool do
     end
 
     it "returns an empty result with a hint when the query has no words" do
-      expect(search(query: "!!! %%")).to eq(match: "none", total_matches: 0, returned: 0, results: [], hint: FoodTool::NO_MATCH_HINT)
+      expect(search(query: "!!! %%")).to eq(empty_response)
     end
   end
 
@@ -189,10 +188,16 @@ RSpec.describe FoodTool do
       expect(search(query: "bulk", limit: nil)[:returned]).to eq(10)
     end
 
-    it "returns the summary fields when verbose is null" do
+    it "returns the default panel when verbose is null" do
       row = search(query: "fuji", verbose: nil)[:results].sole
 
-      expect(row.keys).to match_array(default_keys)
+      expect(row["nutrients"].keys).to eq(Nutrient::DEFAULT_PANEL)
+    end
+
+    it "returns the default panel when nutrients is null" do
+      row = search(query: "fuji", nutrients: nil)[:results].sole
+
+      expect(row["nutrients"].keys).to eq(Nutrient::DEFAULT_PANEL)
     end
   end
 
@@ -201,7 +206,7 @@ RSpec.describe FoodTool do
       expect { search(query: "apple", max_results: 50) }
         .to raise_error(FastMcp::Tool::InvalidArgumentsError) { |error|
           expect(JSON.parse(error.message)).to eq(
-            "max_results" => [ "is not an argument of query_afcd_food_database (allowed: query, verbose, limit)" ]
+            "max_results" => [ "is not an argument of query_afcd_food_database (allowed: query, nutrients, limit, verbose)" ]
           )
         }
     end
@@ -269,54 +274,83 @@ RSpec.describe FoodTool do
   end
 
   describe "output" do
-    it "returns the summary fields by default" do
-      row = search(query: "fuji")[:results].sole
-
-      expect(row.keys).to match_array(default_keys)
-      expect(row).to include(
-        "food_name" => "Apple, fuji, unpeeled, raw",
-        "energy_with_dietary_fibre_equated" => 245
-      )
-      expect(row["protein"]).to be_within(0.001).of(0.3)
+    def nutrients_of(**args)
+      search(query: "fuji", **args)[:results].sole["nutrients"]
     end
 
-    it "returns nutrient values as JSON numbers" do
+    it "states the dataset and the basis of the values" do
+      expect(search(query: "fuji")).to include(dataset: Food::DATASET, basis: "per 100 g edible portion")
+    end
+
+    it "returns the identity fields and the default nutrient panel" do
       row = search(query: "fuji")[:results].sole
 
-      expect(row).to include(
-        "protein" => 0.3, "fat_total" => 0.3,
-        "available_carbohydrate_without_sugar_alcohols" => 12.1, "total_dietary_fibre" => 2.4
+      expect(row.keys).to match_array(identity_keys)
+      expect(row).to include("food_name" => "Apple, fuji, unpeeled, raw", "derivation" => "Analysed")
+      expect(row["nutrients"].keys).to eq(Nutrient::DEFAULT_PANEL)
+    end
+
+    it "returns each nutrient as a JSON number with its unit" do
+      expect(nutrients_of).to include(
+        "energy_with_dietary_fibre_equated" => { "value" => 245, "unit" => "kJ" },
+        "protein" => { "value" => 0.3, "unit" => "g" },
+        "sodium_na" => { "value" => 2.0, "unit" => "mg" }
       )
+    end
+
+    it "reports a default panel nutrient that was not analysed as null" do
+      expect(nutrients_of["total_saturated_fatty_acids_equated_g"]).to eq("value" => nil, "unit" => "g")
     end
 
     it "converts kilojoules to kilocalories rounded to one decimal" do
-      row = search(query: "fuji")[:results].sole
+      expect(nutrients_of["energy_with_dietary_fibre_equated_kcal"]).to eq("value" => 58.6, "unit" => "kcal")
+    end
 
-      expect(row["energy_with_dietary_fibre_equated_kcal"]).to be_within(0.001).of(58.6)
+    context "with nutrients named" do
+      it "returns only those, in the order given" do
+        expect(nutrients_of(nutrients: %w[vitamin_c protein]).keys).to eq(%w[vitamin_c protein])
+      end
+
+      it "reports a named nutrient that was not analysed as null" do
+        expect(nutrients_of(nutrients: %w[iron_fe])).to eq("iron_fe" => { "value" => nil, "unit" => "mg" })
+      end
+    end
+
+    context "with a group" do
+      it "returns the analysed nutrients of the group only" do
+        expect(nutrients_of(nutrients: %w[minerals])).to eq("sodium_na" => { "value" => 2.0, "unit" => "mg" })
+      end
+    end
+
+    context "with an unknown nutrient" do
+      it "returns a tool error naming it" do
+        result = search(query: "fuji", nutrients: %w[sodium])
+
+        expect(result[:isError]).to be(true)
+        expect(result[:content].sole[:text]).to start_with("Error: Unknown nutrient or group: sodium.")
+      end
     end
 
     context "when verbose" do
       it "returns every analysed nutrient and both kcal values" do
-        row = search(query: "fuji", verbose: true)[:results].sole
+        nutrients = nutrients_of(verbose: true)
 
-        expect(row["total_sugars"]).to be_within(0.001).of(12.1)
-        expect(row["sodium_na"]).to be_within(0.001).of(2)
-        expect(row["derivation"]).to eq("Analysed")
-        expect(row["energy_without_dietary_fibre_equated_kcal"]).to be_within(0.001).of(54.0)
-        expect(row.keys).not_to include("id", "created_at", "updated_at")
-      end
-
-      it "returns every nutrient value as a JSON number" do
-        row = search(query: "fuji", verbose: true)[:results].sole
-        text_fields = %w[public_food_key food_name classification derivation]
-
-        expect(row.except(*text_fields).values).to all(be_a(Numeric))
+        expect(nutrients).to include(
+          "total_sugars" => { "value" => 12.1, "unit" => "g" },
+          "vitamin_c" => { "value" => 5.0, "unit" => "mg" },
+          "energy_without_dietary_fibre_equated_kcal" => { "value" => 54.0, "unit" => "kcal" }
+        )
+        expect(nutrients.values.map { |nutrient| nutrient["value"] }).to all(be_a(Numeric))
       end
 
       it "omits nutrients that were not analysed" do
-        row = search(query: "beef", verbose: true)[:results].sole
+        nutrients = search(query: "beef", verbose: true)[:results].sole["nutrients"]
 
-        expect(row.keys).not_to include("vitamin_c", "energy_without_dietary_fibre_equated_kcal")
+        expect(nutrients.keys).not_to include("vitamin_c", "energy_without_dietary_fibre_equated_kcal")
+      end
+
+      it "is overridden by nutrients" do
+        expect(nutrients_of(verbose: true, nutrients: %w[protein]).keys).to eq(%w[protein])
       end
     end
   end

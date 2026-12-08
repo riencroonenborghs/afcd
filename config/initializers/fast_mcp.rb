@@ -36,7 +36,8 @@ FastMcp.mount_in_rails(
     # server.register_tools(*ApplicationTool.descendants)
     # server.register_resources(*ApplicationResource.descendants)
     # alternatively, you can register tools and resources manually:
-    server.register_tool(FoodTool)
+    server.register_tools(FoodTool, GetFoodsTool, ComputeNutritionTool, ListNutrientsTool)
+    server.register_resources(NutrientsResource, AboutResource)
     # server.register_resource(MyResource)
   end
 end

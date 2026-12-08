@@ -1,6 +1,17 @@
 # frozen_string_literal: true
 
 class ApplicationTool < ActionTool::Base
+  # Raise from a tool for a problem the caller can fix (unknown food key,
+  # unknown nutrient): the message is returned to the client as an error
+  # result. Anything else is treated as unexpected (see below).
+  class Error < StandardError; end
+
+  NUTRIENTS_ARGUMENT = "Nutrients to return: column names (e.g. sodium_na, vitamin_c), groups " \
+                       "(energy, macronutrients, sugars, other_carbohydrates, organic_acids, minerals, " \
+                       "contaminants, vitamins, carotenoids, fatty_acids, amino_acids, other) or \"all\". " \
+                       "Default: label panel (energy kJ/kcal, protein, fat, saturated fat, carbohydrate, " \
+                       "sugars, fibre, sodium). See list_afcd_nutrients for every column and its unit."
+
   # fast-mcp turns any exception raised by a tool into an error result that
   # contains the full backtrace, which exposes server paths and gem versions
   # to the client and fills the model's context with noise. Catch unexpected
@@ -22,13 +33,17 @@ class ApplicationTool < ActionTool::Base
   # send result.to_s, Ruby's inspect format, which is not JSON and shows
   # decimals in scientific notation (12.1 as 0.121e2).
   def call_with_schema_validation!(**args)
-    args = args.compact
+    # fast-mcp symbolises keys of nested hashes but not of hashes inside
+    # arrays (e.g. items: [{ "grams" => 120 }]).
+    args = args.deep_symbolize_keys.compact
     reject_unknown_arguments!(args)
 
     result, meta = super(**args)
     [ mcp_result(result), meta ]
   rescue FastMcp::Tool::InvalidArgumentsError
     raise
+  rescue Error, Nutrient::UnknownSelection => e
+    [ { content: [ { type: "text", text: "Error: #{e.message}" } ], isError: true }, _meta ]
   rescue StandardError => e
     reference = SecureRandom.hex(4)
     Rails.logger.error(
