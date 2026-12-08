@@ -22,9 +22,14 @@ RSpec.describe FoodTool do
 
   # Goes through call_with_schema_validation!, the entry point fast-mcp uses,
   # so argument normalisation and error handling in ApplicationTool apply.
+  # Successful results arrive as JSON text, as the client sees them; the
+  # payload is parsed with symbol keys at the top level (:count, :results)
+  # and string keys in each row. Error results are returned as they are.
   def search(**args)
     result, _meta = tool.call_with_schema_validation!(**args)
-    result
+    return result if result[:isError]
+
+    JSON.parse(result[:content].sole[:text]).transform_keys(&:to_sym)
   end
 
   def keys_of(response)
@@ -237,6 +242,15 @@ RSpec.describe FoodTool do
       expect(row["protein"]).to be_within(0.001).of(0.3)
     end
 
+    it "returns nutrient values as JSON numbers" do
+      row = search(query: "fuji")[:results].sole
+
+      expect(row).to include(
+        "protein" => 0.3, "fat_total" => 0.3,
+        "available_carbohydrate_without_sugar_alcohols" => 12.1, "total_dietary_fibre" => 2.4
+      )
+    end
+
     it "converts kilojoules to kilocalories rounded to one decimal" do
       row = search(query: "fuji")[:results].sole
 
@@ -252,6 +266,13 @@ RSpec.describe FoodTool do
         expect(row["derivation"]).to eq("Analysed")
         expect(row["energy_without_dietary_fibre_equated_kcal"]).to be_within(0.001).of(54.0)
         expect(row.keys).not_to include("id", "created_at", "updated_at")
+      end
+
+      it "returns every nutrient value as a JSON number" do
+        row = search(query: "fuji", verbose: true)[:results].sole
+        text_fields = %w[public_food_key food_name classification derivation]
+
+        expect(row.except(*text_fields).values).to all(be_a(Numeric))
       end
 
       it "omits nutrients that were not analysed" do

@@ -34,6 +34,10 @@ RSpec.describe ApplicationTool do
     result[:content].sole[:text]
   end
 
+  def json_payload(result)
+    JSON.parse(result[:content].sole[:text])
+  end
+
   describe "#call_with_schema_validation!" do
     it "returns an MCP error result when the tool raises" do
       result, _meta = failing_tool.new.call_with_schema_validation!(input: "x")
@@ -65,16 +69,16 @@ RSpec.describe ApplicationTool do
         .to raise_error(FastMcp::Tool::InvalidArgumentsError)
     end
 
-    it "returns successful results unchanged" do
+    it "sends a hash result as JSON text" do
       result, _meta = working_tool.new.call_with_schema_validation!(input: "x", suffix: "y")
 
-      expect(result).to eq(input: "x", suffix: "y")
+      expect(result).to eq(content: [ { type: "text", text: '{"input":"x","suffix":"y"}' } ], isError: false)
     end
 
     it "applies the default for an optional argument sent as null" do
       result, _meta = working_tool.new.call_with_schema_validation!(input: "x", suffix: nil)
 
-      expect(result).to eq(input: "x", suffix: "default")
+      expect(json_payload(result)).to eq("input" => "x", "suffix" => "default")
     end
 
     it "still rejects a required argument sent as null" do
@@ -88,6 +92,41 @@ RSpec.describe ApplicationTool do
           message = "is not an argument of working_tool (allowed: input, suffix)"
           expect(JSON.parse(error.message)).to eq("sufix" => [ message ], "extra" => [ message ])
         }
+    end
+  end
+
+  describe "result format" do
+    def tool_returning(value)
+      Class.new(described_class) do
+        tool_name "returning_tool"
+        description "Returns a fixed value"
+        define_method(:call) { value }
+      end
+    end
+
+    def result_of(value)
+      result, _meta = tool_returning(value).new.call_with_schema_validation!
+      result
+    end
+
+    it "sends an array result as JSON text" do
+      expect(json_payload(result_of([ 1, "two" ]))).to eq([ 1, "two" ])
+    end
+
+    it "sends decimals as JSON numbers, not inspect output" do
+      text = result_of({ value: 12.1 })[:content].sole[:text]
+
+      expect(text).to eq('{"value":12.1}')
+    end
+
+    it "passes a result already in MCP shape through unchanged" do
+      mcp = { content: [ { type: "text", text: "hello" } ], isError: false }
+
+      expect(result_of(mcp)).to eq(mcp)
+    end
+
+    it "passes a string result through for fast-mcp to wrap" do
+      expect(result_of("hello")).to eq("hello")
     end
   end
 
@@ -133,6 +172,14 @@ RSpec.describe ApplicationTool do
 
       expect(response[:result][:isError]).to be(true)
       expect(error_text(response[:result])).to include("input", "must be filled")
+    end
+
+    it "sends a successful result to the client as JSON text" do
+      server.register_tool(working_tool)
+      response = call_tool("working_tool", { input: "x" })
+
+      expect(response[:result]).to eq(content: [ { type: "text", text: '{"input":"x","suffix":"default"}' } ],
+                                      isError: false)
     end
 
     it "reports unknown arguments without a backtrace" do

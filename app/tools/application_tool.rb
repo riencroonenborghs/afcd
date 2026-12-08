@@ -17,11 +17,16 @@ class ApplicationTool < ActionTool::Base
   # - unknown arguments are rejected with the list of allowed ones. fast-mcp
   #   would pass them on to #call, which raises ArgumentError; ignoring them
   #   silently would hide a misnamed argument (e.g. max_results for limit).
+  #
+  # Hash and array results are sent as JSON text. fast-mcp would otherwise
+  # send result.to_s, Ruby's inspect format, which is not JSON and shows
+  # decimals in scientific notation (12.1 as 0.121e2).
   def call_with_schema_validation!(**args)
     args = args.compact
     reject_unknown_arguments!(args)
 
-    super(**args)
+    result, meta = super(**args)
+    [ mcp_result(result), meta ]
   rescue FastMcp::Tool::InvalidArgumentsError
     raise
   rescue StandardError => e
@@ -35,6 +40,13 @@ class ApplicationTool < ActionTool::Base
   end
 
   private
+
+  def mcp_result(result)
+    return result if result.is_a?(Hash) && result.key?(:content)
+    return result unless result.is_a?(Hash) || result.is_a?(Array)
+
+    { content: [ { type: "text", text: result.to_json } ], isError: false }
+  end
 
   def reject_unknown_arguments!(args)
     allowed = self.class.input_schema.key_map.map { |key| key.name.to_sym }

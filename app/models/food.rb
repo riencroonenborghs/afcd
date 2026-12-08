@@ -288,23 +288,32 @@
 #
 class Food < ApplicationRecord
   def as_json(verbose: false)
-    if verbose
-      attrs = attributes.except("id", "created_at", "updated_at").compact
-      attrs["energy_with_dietary_fibre_equated_kcal"] = kj_to_kcal(attrs["energy_with_dietary_fibre_equated"]) if attrs["energy_with_dietary_fibre_equated"]
-      attrs["energy_without_dietary_fibre_equated_kcal"] = kj_to_kcal(attrs["energy_without_dietary_fibre_equated"]) if attrs["energy_without_dietary_fibre_equated"]
-      attrs
-    else
-      attrs = attributes.slice(
-        "public_food_key", "food_name", "classification",
-        "energy_with_dietary_fibre_equated", "protein", "fat_total",
-        "available_carbohydrate_without_sugar_alcohols", "total_dietary_fibre"
-      ).compact
-      attrs["energy_with_dietary_fibre_equated_kcal"] = kj_to_kcal(attrs["energy_with_dietary_fibre_equated"]) if attrs["energy_with_dietary_fibre_equated"]
-      attrs
-    end
+    attrs = verbose ? verbose_attributes : summary_attributes
+
+    # Nutrient columns are decimal, which Ruby loads as BigDecimal. Serialised
+    # as-is it shows up as "12.1" (JSON) or 0.121e2 (inspect); agents need
+    # plain numbers to do arithmetic on.
+    attrs.transform_values { |value| value.is_a?(BigDecimal) ? value.to_f : value }
   end
 
   private
+
+  def verbose_attributes
+    attrs = attributes.except("id", "created_at", "updated_at").compact
+    attrs["energy_with_dietary_fibre_equated_kcal"] = kj_to_kcal(attrs["energy_with_dietary_fibre_equated"]) if attrs["energy_with_dietary_fibre_equated"]
+    attrs["energy_without_dietary_fibre_equated_kcal"] = kj_to_kcal(attrs["energy_without_dietary_fibre_equated"]) if attrs["energy_without_dietary_fibre_equated"]
+    attrs
+  end
+
+  def summary_attributes
+    attrs = attributes.slice(
+      "public_food_key", "food_name", "classification",
+      "energy_with_dietary_fibre_equated", "protein", "fat_total",
+      "available_carbohydrate_without_sugar_alcohols", "total_dietary_fibre"
+    ).compact
+    attrs["energy_with_dietary_fibre_equated_kcal"] = kj_to_kcal(attrs["energy_with_dietary_fibre_equated"]) if attrs["energy_with_dietary_fibre_equated"]
+    attrs
+  end
 
   def kj_to_kcal(kj)
     (kj * 0.239006).round(1)
