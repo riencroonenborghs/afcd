@@ -20,8 +20,11 @@ RSpec.describe FoodTool do
   end
   let(:apple_keys) { %w[F000091 F000092 F002955 F004663] }
 
+  # Goes through call_with_schema_validation!, the entry point fast-mcp uses,
+  # so argument normalisation and error handling in ApplicationTool apply.
   def search(**args)
-    tool.call(**args)
+    result, _meta = tool.call_with_schema_validation!(**args)
+    result
   end
 
   def keys_of(response)
@@ -114,8 +117,11 @@ RSpec.describe FoodTool do
       "low-fat milk", "bread -white", "100% juice", 'milk "full', "banana:",
       "chicken OR", "NEAR", "apple AND NOT", "(apple)", "apple*", "^apple", "{food_name}: apple"
     ].each do |query|
-      it "does not raise for #{query.inspect}" do
-        expect { search(query: query) }.not_to raise_error
+      it "searches without an error for #{query.inspect}" do
+        result = search(query: query)
+
+        expect(result).not_to have_key(:isError)
+        expect(result).to include(:count, :results)
       end
     end
 
@@ -126,6 +132,31 @@ RSpec.describe FoodTool do
 
     it "returns an empty result when the query has no words" do
       expect(search(query: "!!! %%")).to eq(count: 0, results: [])
+    end
+  end
+
+  describe "arguments sent as null" do
+    it "uses the default limit when limit is null" do
+      create_list(:food, 11, food_name: "Bulk food")
+
+      expect(search(query: "bulk", limit: nil)[:count]).to eq(10)
+    end
+
+    it "returns the summary fields when verbose is null" do
+      row = search(query: "fuji", verbose: nil)[:results].sole
+
+      expect(row.keys).to match_array(default_keys)
+    end
+  end
+
+  describe "unknown arguments" do
+    it "rejects them and lists the allowed arguments" do
+      expect { search(query: "apple", max_results: 50) }
+        .to raise_error(FastMcp::Tool::InvalidArgumentsError) { |error|
+          expect(JSON.parse(error.message)).to eq(
+            "max_results" => [ "is not an argument of query_afcd_food_database (allowed: query, verbose, limit)" ]
+          )
+        }
     end
   end
 
@@ -197,12 +228,6 @@ RSpec.describe FoodTool do
   # and expects it to fail; once the bug is fixed the example passes, RSpec
   # reports it as a failure, and the `pending` line should be removed.
   describe "known bugs" do
-    it "uses the default limit when limit is null" do
-      pending "audit 1.4: limit: nil becomes 0 and is clamped to 1"
-
-      expect(search(query: "apple", limit: nil)[:count]).to eq(4)
-    end
-
     it "ranks the closest match first" do
       pending "audit 1.5: results are returned in primary-key order, not by relevance"
 

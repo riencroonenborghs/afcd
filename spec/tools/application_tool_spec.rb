@@ -18,11 +18,14 @@ RSpec.describe ApplicationTool do
   let(:working_tool) do
     Class.new(described_class) do
       tool_name "working_tool"
-      description "Echoes its input"
-      arguments { required(:input).filled(:string) }
+      description "Echoes its arguments"
+      arguments do
+        required(:input).filled(:string)
+        optional(:suffix).maybe(:string)
+      end
 
-      def call(input:)
-        { echoed: input }
+      def call(input:, suffix: "default")
+        { input:, suffix: }
       end
     end
   end
@@ -63,9 +66,28 @@ RSpec.describe ApplicationTool do
     end
 
     it "returns successful results unchanged" do
-      result, _meta = working_tool.new.call_with_schema_validation!(input: "x")
+      result, _meta = working_tool.new.call_with_schema_validation!(input: "x", suffix: "y")
 
-      expect(result).to eq(echoed: "x")
+      expect(result).to eq(input: "x", suffix: "y")
+    end
+
+    it "applies the default for an optional argument sent as null" do
+      result, _meta = working_tool.new.call_with_schema_validation!(input: "x", suffix: nil)
+
+      expect(result).to eq(input: "x", suffix: "default")
+    end
+
+    it "still rejects a required argument sent as null" do
+      expect { working_tool.new.call_with_schema_validation!(input: nil) }
+        .to raise_error(FastMcp::Tool::InvalidArgumentsError, /input/)
+    end
+
+    it "rejects unknown arguments and lists the allowed ones" do
+      expect { working_tool.new.call_with_schema_validation!(input: "x", sufix: "y", extra: 1) }
+        .to raise_error(FastMcp::Tool::InvalidArgumentsError) { |error|
+          message = "is not an argument of working_tool (allowed: input, suffix)"
+          expect(JSON.parse(error.message)).to eq("sufix" => [ message ], "extra" => [ message ])
+        }
     end
   end
 
@@ -111,6 +133,14 @@ RSpec.describe ApplicationTool do
 
       expect(response[:result][:isError]).to be(true)
       expect(error_text(response[:result])).to include("input", "must be filled")
+    end
+
+    it "reports unknown arguments without a backtrace" do
+      response = call_tool("failing_tool", { input: "x", max_results: 50 })
+
+      expect(response[:result][:isError]).to be(true)
+      expect(error_text(response[:result])).to include("max_results", "is not an argument of failing_tool")
+      expect(response.to_json).not_to include(".rb:", Rails.root.to_s)
     end
   end
 

@@ -23,7 +23,7 @@ class FoodTool < ApplicationTool
   end
 
   def call(query:, verbose: false, limit: 10)
-    limit = [limit.to_i.clamp(1, 50), 50].min
+    limit = limit.to_i.clamp(1, 50)
 
     fts_query = fts_query_for(query)
     return { count: 0, results: [] } if fts_query.nil?

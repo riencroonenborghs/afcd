@@ -9,8 +9,19 @@ class ApplicationTool < ActionTool::Base
   #
   # InvalidArgumentsError is left to fast-mcp: it reports only the schema
   # validation message, which is what the client needs to correct the call.
+  #
+  # Arguments are normalised before validation:
+  # - null values are dropped, so an optional argument sent as null gets the
+  #   tool's default, as if it had been left out. Clients commonly send null
+  #   for "not set", and the schemas declare optional arguments as nullable.
+  # - unknown arguments are rejected with the list of allowed ones. fast-mcp
+  #   would pass them on to #call, which raises ArgumentError; ignoring them
+  #   silently would hide a misnamed argument (e.g. max_results for limit).
   def call_with_schema_validation!(**args)
-    super
+    args = args.compact
+    reject_unknown_arguments!(args)
+
+    super(**args)
   rescue FastMcp::Tool::InvalidArgumentsError
     raise
   rescue StandardError => e
@@ -24,6 +35,15 @@ class ApplicationTool < ActionTool::Base
   end
 
   private
+
+  def reject_unknown_arguments!(args)
+    allowed = self.class.input_schema.key_map.map { |key| key.name.to_sym }
+    unknown = args.keys - allowed
+    return if unknown.empty?
+
+    message = "is not an argument of #{self.class.tool_name} (allowed: #{allowed.join(', ')})"
+    raise FastMcp::Tool::InvalidArgumentsError, unknown.to_h { |key| [ key, [ message ] ] }.to_json
+  end
 
   def error_result(reference)
     {
