@@ -78,13 +78,16 @@ RSpec.describe FoodTool do
       expect(keys_of(search(query: "BEEF Mince"))).to eq(keys_of(search(query: "beef mince")))
     end
 
-    it "falls back to substring matching when full-text search finds nothing" do
-      # "ppl" is not a word prefix, so FTS5 returns nothing and the LIKE fallback runs.
-      expect(keys_of(search(query: "ppl"))).to match_array(apple_keys)
+    it "falls back to fuzzy matching when full-text search finds nothing" do
+      # "ppl" is not a word prefix, so only the fuzzy stage can match it.
+      response = search(query: "ppl")
+
+      expect(response[:match]).to eq("fuzzy")
+      expect(keys_of(response)).to match_array(apple_keys)
     end
 
-    it "returns an empty result when nothing matches" do
-      expect(search(query: "zzzz")).to eq(total_matches: 0, returned: 0, results: [])
+    it "returns an empty result with a hint when nothing matches" do
+      expect(search(query: "zzzz")).to eq(match: "none", total_matches: 0, returned: 0, results: [], hint: FoodTool::NO_MATCH_HINT)
     end
 
     it "finds foods added after the index was built" do
@@ -134,8 +137,8 @@ RSpec.describe FoodTool do
       expect(keys_of(search(query: "apple", limit: 2))).to eq(%w[F000091 F000092])
     end
 
-    it "orders substring fallback results from shortest to longest name" do
-      expect(keys_of(search(query: "ppl"))).to eq(%w[F000091 F002955 F000092 F004663])
+    it "orders equally close fuzzy matches by head noun, then shorter name" do
+      expect(keys_of(search(query: "ppl"))).to eq(%w[F000091 F000092 F002955 F004663])
     end
   end
 
@@ -169,12 +172,13 @@ RSpec.describe FoodTool do
     end
 
     it "treats FTS5 keywords as ordinary words" do
-      # As an FTS5 operator, OR would return the apples and the beef.
-      expect(search(query: "apple OR beef")[:returned]).to eq(0)
+      # As an FTS5 operator, OR would match apples and beef in the all_words
+      # stage. As a word, "or" is in no name, so only the any_word stage matches.
+      expect(search(query: "apple OR beef")[:match]).to eq("any_word")
     end
 
-    it "returns an empty result when the query has no words" do
-      expect(search(query: "!!! %%")).to eq(total_matches: 0, returned: 0, results: [])
+    it "returns an empty result with a hint when the query has no words" do
+      expect(search(query: "!!! %%")).to eq(match: "none", total_matches: 0, returned: 0, results: [], hint: FoodTool::NO_MATCH_HINT)
     end
   end
 
@@ -251,6 +255,16 @@ RSpec.describe FoodTool do
       create_list(:food, 60, food_name: "Bulk food")
 
       expect(search(query: "bulk", limit: 50)).to include(total_matches: 60, returned: 50)
+    end
+  end
+
+  describe "match" do
+    it "is all_words when every word matched" do
+      expect(search(query: "apple raw")[:match]).to eq("all_words")
+    end
+
+    it "has no hint when something matched" do
+      expect(search(query: "apple")).not_to have_key(:hint)
     end
   end
 

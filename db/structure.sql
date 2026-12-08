@@ -7,22 +7,32 @@ CREATE INDEX "index_foods_on_food_name" ON "foods" ("food_name");
 CREATE VIRTUAL TABLE foods_fts USING fts5(
   head_noun,
   food_name,
-  tokenize='unicode61 remove_diacritics 1'
+  tokenize='porter unicode61 remove_diacritics 1'
 )
 /* foods_fts(head_noun,food_name) */;
+CREATE VIRTUAL TABLE foods_trigram USING fts5(
+  food_name,
+  tokenize='trigram remove_diacritics 1'
+)
+/* foods_trigram(food_name) */;
 CREATE TRIGGER foods_ai AFTER INSERT ON foods BEGIN
   INSERT INTO foods_fts(rowid, head_noun, food_name)
   VALUES (new.id, TRIM(SUBSTR(new.food_name, 1, CASE WHEN INSTR(new.food_name, ',') > 0 THEN INSTR(new.food_name, ',') - 1 ELSE LENGTH(new.food_name) END)), new.food_name);
+  INSERT INTO foods_trigram(rowid, food_name) VALUES (new.id, new.food_name);
 END;
 CREATE TRIGGER foods_ad AFTER DELETE ON foods BEGIN
   DELETE FROM foods_fts WHERE rowid = old.id;
+  DELETE FROM foods_trigram WHERE rowid = old.id;
 END;
 CREATE TRIGGER foods_au AFTER UPDATE OF food_name ON foods BEGIN
   DELETE FROM foods_fts WHERE rowid = old.id;
+  DELETE FROM foods_trigram WHERE rowid = old.id;
   INSERT INTO foods_fts(rowid, head_noun, food_name)
   VALUES (new.id, TRIM(SUBSTR(new.food_name, 1, CASE WHEN INSTR(new.food_name, ',') > 0 THEN INSTR(new.food_name, ',') - 1 ELSE LENGTH(new.food_name) END)), new.food_name);
+  INSERT INTO foods_trigram(rowid, food_name) VALUES (new.id, new.food_name);
 END;
 INSERT INTO "schema_migrations" (version) VALUES
+('20261208130000'),
 ('20261208120000'),
 ('20260509064629'),
 ('20260508084716');
